@@ -1,7 +1,7 @@
 import { InferenceClient } from "@huggingface/inference";
 import fs from "fs";
 
-const hf = new InferenceClient(process.env.HF_TOKEN!);
+export const hf = new InferenceClient(process.env.HF_TOKEN!);
 
 async function generateImage() {
   try {
@@ -31,4 +31,3 @@ async function generateImage() {
   }
 }
 
-generateImage();
