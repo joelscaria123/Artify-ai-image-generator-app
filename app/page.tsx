@@ -4,7 +4,7 @@ import { HomeHeroSection } from "@/components/HomeHeroSection";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
 import { PricingSection } from "@/components/PricingSection";
 import Testimonials from "@/components/Testimonials";
-import { PricingTable } from "@clerk/nextjs";
+
    
 
 

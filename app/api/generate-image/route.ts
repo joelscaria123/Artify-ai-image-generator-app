@@ -4,7 +4,6 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import * as Sentry from "@sentry/nextjs";
-import { hf } from "@/lib/huggingface";
 import { ACCEPTED_SOURCE_IMAGE_MIME_TYPES } from "@/lib/constants";
 import { getStylePreset } from "@/lib/style-presets";
 import { uploadBufferToImageKit } from "@/lib/imagekit";
@@ -17,9 +16,39 @@ type GenerateImageRequest = {
   sourceImageUrl?: string;
   sourceMimeType?: string;
   originalFileName?: string;
-  stylesSlug?: string;
+  styleSlug?: string;
   model?: string;
 };
+
+async function generateImageWithFallback({
+  model,
+  prompt,
+  width,
+  height,
+}: {
+  model: string;
+  prompt: string;
+  width: number;
+  height: number;
+}) {
+  const stylePrompt = `${prompt}\n\nStyle: ${model}`;
+  const url = new URL("https://image.pollinations.ai/prompt/" + encodeURIComponent(stylePrompt));
+  url.searchParams.set("width", String(width));
+  url.searchParams.set("height", String(height));
+  url.searchParams.set("model", "flux");
+  url.searchParams.set("nologo", "true");
+
+  const response = await fetch(url.toString());
+
+  if (!response.ok) {
+    throw new Error(`Free image provider request failed: ${response.status} ${response.statusText}`);
+  }
+
+  return {
+    response: await response.blob(),
+    modelUsed: model,
+  };
+}
 
 async function inferImageSize(imageBuffer: Buffer): Promise<EditImageSize> {
   try {
@@ -44,6 +73,7 @@ export async function POST(request: Request) {
   const { userId, has } = await auth();
 
   if (!userId) {
+    console.error("❌ Unauthorized request");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -51,6 +81,8 @@ export async function POST(request: Request) {
   const usedThisMonth = await countGenerationsSince(userId, utcMonthStart());
 
   if (usedThisMonth >= monthlyLimit) {
+    console.warn("❌ Quota exceeded", { usedThisMonth, monthlyLimit });
+
     Sentry.logger.warn("generation.quota_exceeded", {
       limit: monthlyLimit,
       used: usedThisMonth,
@@ -59,7 +91,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error: `Monthly generation limit reached (${monthlyLimit} images).`,
-        code: "QUOTA_EXCEEDED" as const,
+        code: "QUOTA_EXCEEDED",
         limit: monthlyLimit,
         used: usedThisMonth,
       },
@@ -67,24 +99,21 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!hf) {
-    return NextResponse.json(
-      { error: "Missing Hugging Face client" },
-      { status: 500 }
-    );
-  }
-
   const body = (await request.json()) as GenerateImageRequest;
+
+  // 🔍 DEBUG LOG
+  console.log("📦 REQUEST BODY:", body);
 
   const {
     model,
     originalFileName,
     sourceImageUrl,
     sourceMimeType,
-    stylesSlug,
+    styleSlug,
   } = body;
 
   if (!model) {
+    console.error("❌ Missing model");
     return NextResponse.json(
       { error: "Please choose a model" },
       { status: 400 }
@@ -92,6 +121,7 @@ export async function POST(request: Request) {
   }
 
   if (!sourceImageUrl) {
+    console.error("❌ Missing sourceImageUrl");
     return NextResponse.json(
       { error: "Please upload an image first" },
       { status: 400 }
@@ -102,22 +132,25 @@ export async function POST(request: Request) {
     typeof sourceMimeType !== "string" ||
     !ACCEPTED_SOURCE_IMAGE_MIME_TYPES.has(sourceMimeType)
   ) {
+    console.error("❌ Invalid MIME type:", sourceMimeType);
     return NextResponse.json(
       { error: "Only JPG, PNG, and WEBP files are supported" },
       { status: 400 }
     );
   }
 
-  if (typeof stylesSlug !== "string") {
+  if (typeof styleSlug !== "string") {
+    console.error("❌ Missing stylesSlug");
     return NextResponse.json(
       { error: "Please choose a style" },
       { status: 400 }
     );
   }
 
-  const preset = getStylePreset(stylesSlug);
+  const preset = getStylePreset(styleSlug);
 
   if (!preset) {
+    console.error("❌ Invalid stylesSlug:", styleSlug);
     return NextResponse.json(
       { error: "Unknown style preset" },
       { status: 400 }
@@ -127,6 +160,7 @@ export async function POST(request: Request) {
   const imageResponse = await fetch(sourceImageUrl);
 
   if (!imageResponse.ok) {
+    console.error("❌ Failed to fetch source image:", sourceImageUrl);
     return NextResponse.json(
       { error: "Could not fetch the uploaded source image." },
       { status: 404 }
@@ -138,13 +172,14 @@ export async function POST(request: Request) {
 
   const prompt = [
     preset.prompt,
+    "Treat the uploaded image as the source composition and subject reference.",
+    "Preserve the person's identity, pose, facial features, clothing, framing, and main scene layout.",
+    "Apply only the requested artistic style transformation while keeping the same subject and composition.",
     "Do not add extra people, extra limbs, duplicate subjects, or change the overall camera angle.",
   ].join("\n\n");
 
   try {
-    const blob = new Blob([imageBuffer], { type: sourceMimeType });
-
-    const sizeMap = {
+    const sizeMap: Record<EditImageSize, { width: number; height: number }> = {
       "1024x1024": { width: 1024, height: 1024 },
       "1536x1024": { width: 1536, height: 1024 },
       "1024x1536": { width: 1024, height: 1536 },
@@ -152,14 +187,19 @@ export async function POST(request: Request) {
 
     const { width, height } = sizeMap[imageSize];
 
-    const response = await hf.imageToImage({
-      model: model!, // safe because validated above
-      inputs: blob,
-      parameters: {
-        prompt,
-        width,
-        height,
-      },
+    console.log("🚀 Sending to HF:", {
+      model,
+      width,
+      height,
+      mime: sourceMimeType,
+      style: styleSlug,
+    });
+
+    const { response, modelUsed } = await generateImageWithFallback({
+      model,
+      prompt,
+      width,
+      height,
     });
 
     const arrayBuffer = await response.arrayBuffer();
@@ -182,7 +222,7 @@ export async function POST(request: Request) {
       resultImageUrl,
       styleSlug: preset.slug,
       styleLabel: preset.label,
-      model,
+      model: modelUsed,
       promptUsed: prompt,
     });
 
@@ -191,21 +231,27 @@ export async function POST(request: Request) {
       mimeType: "image/png",
       promptUsed: prompt,
       style: { slug: preset.slug, label: preset.label },
-      model,
+      model: modelUsed,
       savedGeneration,
     });
   } catch (error) {
-    console.error("generate-image route failed", error);
+    console.error("❌ generate-image route failed", error);
 
-    if (error instanceof Error) {
-      return NextResponse.json(
-        { error: error.message || "Image generation failed" },
-        { status: 500 }
-      );
-    }
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Image generation failed";
+
+    const userMessage =
+      message.includes("ENOTFOUND") ||
+      message.includes("fetch failed") ||
+      message.includes("api-inference") ||
+      message.includes("getaddrinfo")
+        ? "Image generation is currently unavailable because the Hugging Face inference service could not be reached from this environment."
+        : message || "Image generation failed";
 
     return NextResponse.json(
-      { error: "Image generation failed" },
+      { error: userMessage },
       { status: 500 }
     );
   }

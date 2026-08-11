@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 /** MIME types accepted for user source images (upload + generation API). */
-export const ACCEPTED_SOURCE_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+export const ACCEPTED_SOURCE_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/svg+xml"]);
 
 export const HIGHLIGHTS: { label: string; icon: LucideIcon }[] = [
   { label: "AI Magic", icon: Wand2Icon },
@@ -31,22 +31,22 @@ export const GALLERY_IMAGES = [
   { src: "/gallery-4.png", alt: "Stylized coffee making scene" },
 ] as const;
 
-export const HERO_VIDEO_SRC = "https://ik.imagekit.io/t4t8jz5ep/hero.mp4";
+export const HERO_VIDEO_SRC = "https://ik.imagekit.io/t4t8jz5ep/2381-157901992_medium.mp4";
 
 export const SHOWCASE_BG_VIDEO_SRC =
-  "https://ik.imagekit.io/t4t8jz5ep/showcase.mp4";
+  "https://ik.imagekit.io/t4t8jz5ep/2381-157901992_medium.mp4";
 
 export const CENTER_NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Styles", href: "#styles", chevron: true },
   { label: "How it works", href: "#how-it-works" },
   { label: "Privacy", href: "/privacy" },
-  { label: "FAQ", href: "#faq" },
+  { label: "FAQ", href: "/faq" },
 ] as const;
 
 export const FOOTER_QUICK_LINKS = [
-  { label: "Pricing", href: "#pricing" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Styles", href: "#styles" },
   { label: "How it works", href: "#how-it-works" },
   { label: "Studio", href: "/studio" },

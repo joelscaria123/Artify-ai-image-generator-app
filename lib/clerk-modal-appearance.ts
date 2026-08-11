@@ -11,100 +11,78 @@ import { dark } from "@clerk/themes";
 export const clerkModalAppearance = {
   theme: dark,
   variables: {
-    // Primary brand color - matches the app's primary color
-    colorPrimary: "oklch(0.7357 0.1641 34.7091)",
-    colorPrimaryForeground: "oklch(1 0 0)",
-
-    // Background and foreground colors - matches the app's dark theme
-    colorBackground: "oklch(0.3184 0.0176 341.4465)",
-    colorForeground: "oklch(0.9397 0.0119 51.3156)",
-
-    // Card and surface colors - matches the app's card colors
-    colorCard: "oklch(0.3184 0.0176 341.4465)",
-    colorCardForeground: "oklch(0.9397 0.0119 51.3156)",
-
-    // Input field colors - matches the app's input colors
-    colorInput: "oklch(0.3637 0.0203 342.2664)",
-    colorInputForeground: "oklch(0.9397 0.0119 51.3156)",
-
-    // Secondary colors - matches the app's secondary colors
-    colorSecondary: "oklch(0.3637 0.0203 342.2664)",
-    colorSecondaryForeground: "oklch(0.9397 0.0119 51.3156)",
-
-    // Muted colors for subtle elements
-    colorMuted: "oklch(0.2848 0.0159 343.6554)",
-    colorMutedForeground: "oklch(0.8378 0.0237 52.6346)",
-
-    // Accent colors
-    colorAccent: "oklch(0.8278 0.1131 57.9984)",
-    colorAccentForeground: "oklch(0.2569 0.0169 352.4042)",
-
-    // Border colors
-    colorBorder: "oklch(0.3637 0.0203 342.2664)",
-
-    // Shadow and ring colors
-    colorRing: "oklch(0.7357 0.1641 34.7091)",
-
-    // Typography
-    fontFamily: "Montserrat, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-
-    // Border radius to match app's design
-    borderRadius: "0.625rem",
-    borderRadiusSmall: "0.375rem",
-    borderRadiusLarge: "0.875rem",
+    colorPrimary: "oklch(0.6122 0.1724 250.8208)",
+    colorPrimaryForeground: "oklch(0.9850 0.0020 250.8192)",
+    colorBackground: "oklch(0.1028 0.0109 250.8192)",
+    colorForeground: "oklch(0.9725 0.0047 250.8192)",
+    colorCard: "oklch(0.1170 0.0124 250.8192)",
+    colorCardForeground: "oklch(0.9725 0.0047 250.8192)",
+    colorInput: "oklch(0.1450 0.0141 250.8192)",
+    colorInputForeground: "oklch(0.9725 0.0047 250.8192)",
+    colorSecondary: "oklch(0.1450 0.0141 250.8192)",
+    colorSecondaryForeground: "oklch(0.9725 0.0047 250.8192)",
+    colorMuted: "oklch(0.1470 0.0140 250.8192)",
+    colorMutedForeground: "oklch(0.7393 0.0089 250.8192)",
+    colorAccent: "oklch(0.1594 0.0219 250.8192)",
+    colorAccentForeground: "oklch(0.6122 0.1724 250.8208)",
+    colorBorder: "oklch(0.2286 0.0199 250.8192)",
+    colorRing: "oklch(0.6122 0.1724 250.8208)",
+    fontFamily: "var(--font-geist-sans), 'Segoe UI', sans-serif",
+    borderRadius: "0.875rem",
+    borderRadiusSmall: "0.625rem",
+    borderRadiusLarge: "1rem",
   },
   elements: {
-    // Ensure consistent spacing and typography
     formButtonPrimary: {
-      backgroundColor: "oklch(0.7357 0.1641 34.7091)",
-      color: "oklch(1 0 0)",
+      backgroundColor: "oklch(0.6122 0.1724 250.8208)",
+      color: "oklch(0.9850 0.0020 250.8192)",
       "&:hover": {
-        backgroundColor: "oklch(0.68 0.1641 34.7091)",
+        backgroundColor: "oklch(0.5580 0.1580 250.8208)",
       },
       "&:active": {
-        backgroundColor: "oklch(0.63 0.1641 34.7091)",
+        backgroundColor: "oklch(0.5000 0.1420 250.8208)",
       },
     },
     formButtonReset: {
-      backgroundColor: "oklch(0.3637 0.0203 342.2664)",
-      color: "oklch(0.9397 0.0119 51.3156)",
-      borderColor: "oklch(0.3637 0.0203 342.2664)",
+      backgroundColor: "oklch(0.1450 0.0141 250.8192)",
+      color: "oklch(0.9725 0.0047 250.8192)",
+      borderColor: "oklch(0.2286 0.0199 250.8192)",
       "&:hover": {
-        backgroundColor: "oklch(0.4 0.0203 342.2664)",
+        backgroundColor: "oklch(0.1640 0.0154 250.8192)",
       },
     },
     card: {
-      backgroundColor: "oklch(0.3184 0.0176 341.4465)",
-      borderColor: "oklch(0.3637 0.0203 342.2664)",
+      backgroundColor: "oklch(0.1170 0.0124 250.8192)",
+      borderColor: "oklch(0.2286 0.0199 250.8192)",
     },
     headerTitle: {
-      color: "oklch(0.9397 0.0119 51.3156)",
-      fontFamily: "Montserrat, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      color: "oklch(0.9725 0.0047 250.8192)",
+      fontFamily: "var(--font-geist-sans), 'Segoe UI', sans-serif",
     },
     headerSubtitle: {
-      color: "oklch(0.8378 0.0237 52.6346)",
+      color: "oklch(0.7393 0.0089 250.8192)",
     },
     socialButtonsBlockButton: {
-      backgroundColor: "oklch(0.3637 0.0203 342.2664)",
-      color: "oklch(0.9397 0.0119 51.3156)",
-      borderColor: "oklch(0.3637 0.0203 342.2664)",
+      backgroundColor: "oklch(0.1450 0.0141 250.8192)",
+      color: "oklch(0.9725 0.0047 250.8192)",
+      borderColor: "oklch(0.2286 0.0199 250.8192)",
       "&:hover": {
-        backgroundColor: "oklch(0.4 0.0203 342.2664)",
+        backgroundColor: "oklch(0.1640 0.0154 250.8192)",
       },
     },
     formFieldInput: {
-      backgroundColor: "oklch(0.3637 0.0203 342.2664)",
-      color: "oklch(0.9397 0.0119 51.3156)",
-      borderColor: "oklch(0.3637 0.0203 342.2664)",
+      backgroundColor: "oklch(0.1450 0.0141 250.8192)",
+      color: "oklch(0.9725 0.0047 250.8192)",
+      borderColor: "oklch(0.2286 0.0199 250.8192)",
       "&:focus": {
-        borderColor: "oklch(0.7357 0.1641 34.7091)",
-        boxShadow: "0 0 0 1px oklch(0.7357 0.1641 34.7091)",
+        borderColor: "oklch(0.6122 0.1724 250.8208)",
+        boxShadow: "0 0 0 1px oklch(0.6122 0.1724 250.8208)",
       },
     },
     footerActionLink: {
-      color: "oklch(0.7357 0.1641 34.7091)",
+      color: "oklch(0.6122 0.1724 250.8208)",
       "&:hover": {
-        color: "oklch(0.68 0.1641 34.7091)",
+        color: "oklch(0.5580 0.1580 250.8208)",
       },
     },
   },
